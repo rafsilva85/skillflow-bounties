@@ -1,0 +1,9 @@
+{
+  "format_version": "1.2", "complete": true, "errored": false, "applyable": true,
+  "resource_changes": [
+    {"address": "terraform_data.new", "previous_address": "terraform_data.old",
+     "change": {"actions": ["no-op"]}},
+    {"address": "terraform_data.incoming",
+     "change": {"actions": ["update"], "importing": {"id": "sample-local-id"}}}
+  ]
+}
