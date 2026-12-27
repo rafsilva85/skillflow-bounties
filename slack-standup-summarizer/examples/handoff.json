@@ -1,0 +1,20 @@
+[
+  {
+    "type": "message",
+    "user": "U321",
+    "ts": "1730611800.000001",
+    "text": "昨天：合并翻译\n今天：校对发布说明\n阻塞：无"
+  },
+  {
+    "type": "message",
+    "user": "U654",
+    "ts": "1730615400.000002",
+    "text": "Next: review release notes\nWaiting on a screenshot?\nBlocked: missing English copy"
+  },
+  {
+    "type": "message",
+    "user": "U654",
+    "ts": "1730615400.000003",
+    "text": "Next: check navigation"
+  }
+]
