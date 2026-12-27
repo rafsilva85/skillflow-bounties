@@ -1,0 +1,57 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Shipment subscriptions", "version": "1.0.0"},
+  "paths": {
+    "/subscriptions": {
+      "post": {
+        "operationId": "createSubscription",
+        "summary": "Register a callback for a shipment",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["orderNumber", "callbackUrl"],
+            "properties": {
+              "orderNumber": {"type": "string"},
+              "callbackUrl": {"type": "string", "format": "uri"}
+            }
+          }}}
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription created.",
+            "content": {"application/json": {"schema": {
+              "type": "object", "required": ["subscriptionId"],
+              "properties": {"subscriptionId": {"type": "string"}}
+            }}}
+          }
+        },
+        "callbacks": {"onShipment": {"$ref": "#/components/callbacks/ShipmentNotice"}}
+      }
+    }
+  },
+  "components": {
+    "callbacks": {
+      "ShipmentNotice": {
+        "{$request.body#/callbackUrl}": {
+          "post": {
+            "operationId": "receiveShipment",
+            "summary": "Receive the tracking number when the order ships",
+            "requestBody": {
+              "required": true,
+              "content": {"application/json": {"schema": {
+                "type": "object",
+                "required": ["orderNumber", "trackingNumber"],
+                "properties": {
+                  "orderNumber": {"type": "string"},
+                  "trackingNumber": {"type": "string"}
+                }
+              }}}
+            },
+            "responses": {"204": {"description": "The receiver must return 204 with an empty body."}}
+          }
+        }
+      }
+    }
+  }
+}
