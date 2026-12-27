@@ -1,0 +1,32 @@
+{
+  "lines": [
+    "Ravi will verify the export.",
+    "Ravi confirms the export is verified.",
+    "Schedule a follow-up next week."
+  ],
+  "events": [
+    {
+      "id": "one",
+      "kind": "create",
+      "line": 1,
+      "quote": "Ravi will verify the export.",
+      "owner": "Ravi",
+      "task": "verify the export"
+    },
+    {
+      "id": "two",
+      "kind": "done",
+      "line": 2,
+      "quote": "Ravi confirms the export is verified.",
+      "prior": "one"
+    },
+    {
+      "id": "three",
+      "kind": "create",
+      "line": 3,
+      "quote": "Schedule a follow-up next week.",
+      "task": "Schedule a follow-up",
+      "due": "next week"
+    }
+  ]
+}

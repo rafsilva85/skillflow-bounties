@@ -1,0 +1,386 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Meeting action review",
+    "version": "1.0.0",
+    "description": "Reconcile proposed assignments, updates and closures against sanitized meeting lines."
+  },
+  "servers": [
+    {
+      "url": "https://minutes.example.invalid"
+    }
+  ],
+  "paths": {
+    "/review": {
+      "post": {
+        "operationId": "reviewMeetingActions",
+        "summary": "Check and reconcile meeting action drafts",
+        "description": "Send numbered source lines as an ordered array and events extracted from those lines. Use verbatim quotes and fields. Reference the most recent accepted event ID for changes.",
+        "x-openai-isConsequential": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Transcript"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Open and closed drafts, evidence and proposed changes requiring human review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid transcript or conflicting event IDs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request or result too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Expected application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
+      },
+      "Line": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 160
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "line": {
+            "$ref": "#/components/schemas/Line"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create",
+              "suggest",
+              "amend",
+              "cancel",
+              "done"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 650
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 350
+          },
+          "due": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "prior": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "kind",
+          "quote"
+        ],
+        "additionalProperties": false
+      },
+      "Transcript": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1500
+            },
+            "minItems": 1,
+            "maxItems": 160
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "lines",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "Citation": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 350
+          },
+          "line": {
+            "$ref": "#/components/schemas/Line"
+          }
+        },
+        "required": [
+          "value",
+          "line"
+        ],
+        "additionalProperties": false
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "current": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "task": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "due": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        },
+        "required": [
+          "root",
+          "current",
+          "owner",
+          "task",
+          "history"
+        ],
+        "additionalProperties": false
+      },
+      "ClosedItem": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "current": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "task": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "due": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "done"
+            ]
+          }
+        },
+        "required": [
+          "root",
+          "current",
+          "owner",
+          "task",
+          "history",
+          "resolution"
+        ],
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "line": {
+            "$ref": "#/components/schemas/Line"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "line": {
+            "$ref": "#/components/schemas/Line"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create",
+              "suggest",
+              "amend",
+              "cancel",
+              "done"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 650
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "kind",
+          "quote"
+        ],
+        "additionalProperties": false
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "closed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosedItem"
+            }
+          },
+          "review": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          }
+        },
+        "required": [
+          "open",
+          "closed",
+          "review",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
