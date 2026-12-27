@@ -1,0 +1,50 @@
+{
+  "lines": [
+    "许林负责核对发票，周三前完成。",
+    "发票改由方晨核对。",
+    "许林原先的发票任务取消。",
+    "陈云负责预订会议室。",
+    "会议改为线上，取消预订。"
+  ],
+  "events": [
+    {
+      "id": "bill",
+      "kind": "create",
+      "line": 1,
+      "quote": "许林负责核对发票，周三前完成。",
+      "owner": "许林",
+      "task": "核对发票",
+      "due": "周三前"
+    },
+    {
+      "id": "new",
+      "kind": "amend",
+      "line": 2,
+      "quote": "发票改由方晨核对。",
+      "prior": "bill",
+      "owner": "方晨"
+    },
+    {
+      "id": "old",
+      "kind": "cancel",
+      "line": 3,
+      "quote": "许林原先的发票任务取消。",
+      "prior": "bill"
+    },
+    {
+      "id": "room",
+      "kind": "create",
+      "line": 4,
+      "quote": "陈云负责预订会议室。",
+      "owner": "陈云",
+      "task": "预订会议室"
+    },
+    {
+      "id": "cancel",
+      "kind": "cancel",
+      "line": 5,
+      "quote": "会议改为线上，取消预订。",
+      "prior": "room"
+    }
+  ]
+}

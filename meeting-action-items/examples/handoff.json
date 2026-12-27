@@ -1,0 +1,41 @@
+{
+  "lines": [
+    "Could someone ask Nia about the venue?",
+    "Elena will update the checklist by Friday.",
+    "Correction: Max takes over the checklist.",
+    "Deadline moved to next Wednesday."
+  ],
+  "events": [
+    {
+      "id": "idea",
+      "kind": "suggest",
+      "line": 1,
+      "quote": "Could someone ask Nia about the venue?"
+    },
+    {
+      "id": "start",
+      "kind": "create",
+      "line": 2,
+      "quote": "Elena will update the checklist by Friday.",
+      "owner": "Elena",
+      "task": "update the checklist",
+      "due": "Friday"
+    },
+    {
+      "id": "change",
+      "kind": "amend",
+      "line": 3,
+      "quote": "Correction: Max takes over the checklist.",
+      "prior": "start",
+      "owner": "Max"
+    },
+    {
+      "id": "date",
+      "kind": "amend",
+      "line": 4,
+      "quote": "Deadline moved to next Wednesday.",
+      "prior": "change",
+      "due": "next Wednesday"
+    }
+  ]
+}
