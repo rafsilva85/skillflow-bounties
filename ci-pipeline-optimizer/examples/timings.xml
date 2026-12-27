@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="serial">
+    <testcase file="tests/a.py" name="bootstrap" time="5"/>
+    <testcase file="tests/a.py" name="round_trip" time="7"/>
+    <testcase file="tests/b.py" name="reports" time="10"/>
+    <testcase file="tests/c.py" name="import" time="7"/>
+    <testcase file="tests/d.py" name="cache" time="4"/>
+    <testcase file="tests/e.py" name="smoke" time="1"/>
+  </testsuite>
+</testsuites>
