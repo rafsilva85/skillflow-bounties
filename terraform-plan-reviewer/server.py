@@ -1,6 +1,7 @@
 """Review operator-selected Terraform snapshots locally over MCP stdio."""
 import argparse
 import json
+import logging
 import os
 from pathlib import Path
 import stat
@@ -114,6 +115,10 @@ def main():
         print(json.dumps(report, indent=2))
     else:
         import anyio
+        # In this stdio process, both the SDK logger and the root logger may
+        # include tool names or invalid request arguments in warning messages.
+        # Return protocol errors to the client and keep error logging enabled.
+        logging.basicConfig(level=logging.ERROR)
         anyio.run(serve, report)
     return 0
 
