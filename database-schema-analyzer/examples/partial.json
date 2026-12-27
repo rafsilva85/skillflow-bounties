@@ -1,0 +1,56 @@
+{
+  "tables": [
+    {
+      "name": "shipments",
+      "columns": [
+        "id",
+        "parent_id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "orders",
+          "columns": [
+            "parent_id"
+          ],
+          "references": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tracking",
+      "columns": [
+        "id",
+        "parent_id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "shipments",
+          "columns": [
+            "parent_id"
+          ],
+          "references": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cities",
+      "columns": [
+        "id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": []
+    }
+  ]
+}

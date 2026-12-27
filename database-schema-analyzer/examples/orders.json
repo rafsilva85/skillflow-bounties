@@ -1,0 +1,62 @@
+{
+  "tables": [
+    {
+      "name": "lines",
+      "columns": [
+        "tenant",
+        "order_id",
+        "line_no"
+      ],
+      "primary_key": [
+        "order_id",
+        "tenant",
+        "line_no"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "orders",
+          "columns": [
+            "tenant",
+            "order_id"
+          ],
+          "references": [
+            "tenant",
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "columns": [
+        "tenant",
+        "id"
+      ],
+      "primary_key": [
+        "tenant",
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "stores",
+          "columns": [
+            "tenant"
+          ],
+          "references": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stores",
+      "columns": [
+        "id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": []
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "tables": [
+    {
+      "name": "accounts",
+      "columns": [
+        "id",
+        "parent_id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "profiles",
+          "columns": [
+            "parent_id"
+          ],
+          "references": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "profiles",
+      "columns": [
+        "id",
+        "parent_id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "accounts",
+          "columns": [
+            "parent_id"
+          ],
+          "references": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "invoices",
+      "columns": [
+        "id",
+        "parent_id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "accounts",
+          "columns": [
+            "parent_id"
+          ],
+          "references": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "columns": [
+        "id"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": []
+    }
+  ]
+}
