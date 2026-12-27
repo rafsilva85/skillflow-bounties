@@ -1,0 +1,36 @@
+[
+  {
+    "type": "message",
+    "user": "U207",
+    "ts": "1730710000.000012",
+    "text": "",
+    "subtype": "message_deleted",
+    "original_ts": "1730615400.000002"
+  },
+  {
+    "type": "message",
+    "user": "U123",
+    "ts": "1730700000.000101",
+    "text": "Done: rollback verified\nBlockers: none",
+    "subtype": "message_changed",
+    "original_ts": "1730611800.000001"
+  },
+  {
+    "type": "message",
+    "user": "U123",
+    "ts": "1730611800.000001",
+    "text": "Blocked: awaiting rollback"
+  },
+  {
+    "type": "message",
+    "user": "U207",
+    "ts": "1730615400.000002",
+    "text": "Next: verify old ticket"
+  },
+  {
+    "type": "message",
+    "user": "U123",
+    "ts": "1730611800.000001",
+    "text": "Blocked: awaiting rollback"
+  }
+]

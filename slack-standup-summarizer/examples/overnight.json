@@ -1,0 +1,29 @@
+[
+  {
+    "type": "message",
+    "user": "U123",
+    "ts": "1730606399.999999",
+    "text": "Which changes need a second pair of eyes?",
+    "thread_ts": "1730606399.999999"
+  },
+  {
+    "type": "message",
+    "user": "U207",
+    "ts": "1730615400.000002",
+    "text": "Yesterday: tested the restore\nToday: rehearse a rollback\nBlockers: none",
+    "thread_ts": "1730606399.999999"
+  },
+  {
+    "type": "message",
+    "user": "U123",
+    "ts": "1730611800.000001",
+    "text": "*Done:*\n• Verified the backup\n• Updated the runbook\nNext: pair on rollback\nBlocked: staging access",
+    "thread_ts": "1730606399.999999"
+  },
+  {
+    "type": "message",
+    "user": "U404",
+    "ts": "1730615800.000000",
+    "text": "Done: unrelated announcement"
+  }
+]
