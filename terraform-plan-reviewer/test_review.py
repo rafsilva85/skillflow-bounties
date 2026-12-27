@@ -45,7 +45,8 @@ class PlanReviewTests(unittest.TestCase):
         self.assertEqual(result["resource_changes"], {
             "create": 1, "update": 1, "delete": 2, "read": 1, "no_op": 1,
             "delete_then_create": 1, "create_then_delete": 1, "forget": 1,
-            "create_then_forget": 1, "unknown": 0, "moved": 0, "imported": 0, "total": 10,
+            "create_then_forget": 1, "unknown": 0, "moved": 0, "imported": 0,
+            "deposed_delete": 0, "total": 10,
         })
         positions = result["review_indices"]
         self.assertEqual(positions["delete"], [3, 9])
@@ -55,6 +56,36 @@ class PlanReviewTests(unittest.TestCase):
         self.assertEqual(positions["create_then_forget"], [8])
         self.assertNotIn("no_op", positions)
         self.assertEqual(result["warnings"], ["deletes", "forgets"])
+
+    def test_deposed_objects_share_an_address_without_hiding_the_current_update(self):
+        addr = "terraform_data.service"
+        result = review_plan(plan(
+            record("delete", address=addr, deposed="ab12cd34"),
+            record("update", address=addr),
+            record("delete", address=addr, deposed="deadbeef"),
+            record("delete", address="terraform_data.other"),
+        ))
+        counts = result["resource_changes"]
+        self.assertEqual((counts["total"], counts["update"], counts["delete"]), (4, 1, 3))
+        self.assertEqual(counts["deposed_delete"], 2)
+        self.assertEqual(result["review_indices"]["delete"], [0, 2, 3])
+        self.assertEqual(result["review_indices"]["deposed_delete"], [0, 2])
+        self.assertEqual(result["warnings"], ["deletes"])
+        for token in (addr, "ab12cd34", "deadbeef"):
+            self.assertNotIn(token, json.dumps(result))
+
+    def test_deposed_delete_is_a_subset_of_single_deletes_in_each_section(self):
+        old = record("delete", deposed="deadbeef")
+        result = review_plan(plan(
+            record("forget", deposed="abcd1234"), complete=False,
+            resource_drift=[old],
+            deferred_changes=[{"reason": "deferred", "resource_change": old}],
+        ))
+        for section in ("resource_drift", "deferred_changes"):
+            self.assertEqual(result[section]["deposed_delete"], 1)
+        self.assertEqual(result["resource_changes"]["deposed_delete"], 0)
+        self.assertEqual(result["review_indices"]["deposed_delete"], [])
+        self.assertNotIn("deletes", result["warnings"])
 
     def test_forgetting_does_not_destroy_an_object(self):
         result = review_plan(plan(record("forget"), record("create", "forget")))
@@ -220,7 +251,7 @@ class PlanReviewTests(unittest.TestCase):
             self.assert_rejected(plan(deferred_changes=[{"reason": "unknown", "resource_change": bad}]))
 
     def test_malformed_metadata_and_wrong_nesting(self):
-        for key in ("address", "previous_address", "provider_name", "mode", "name", "type", "module_address"):
+        for key in ("address", "previous_address", "provider_name", "mode", "name", "type", "module_address", "deposed"):
             for invalid in (None, False, [], {}, ""):
                 self.assert_rejected(plan(record("no-op", **{key: invalid})))
         for metadata in (True, None, [], "private", {"id": 1}, {"unknown": 1}):

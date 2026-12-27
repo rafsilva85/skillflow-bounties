@@ -29,7 +29,7 @@ _OUTPUT_ACTIONS = {
     ("delete",): "delete",
     ("no-op",): "no_op",
 }
-_RESOURCE_KEYS = (*_RESOURCE_ACTIONS.values(), "unknown", "moved", "imported")
+_RESOURCE_KEYS = (*_RESOURCE_ACTIONS.values(), "unknown", "moved", "imported", "deposed_delete")
 _OUTPUT_KEYS = (*_OUTPUT_ACTIONS.values(), "unknown")
 _FLAGS = ("complete", "errored", "applyable")
 _SECTIONS = {
@@ -69,7 +69,7 @@ def _actions(change):
 
 
 def _record(entry):
-    """Classify one action sequence, retaining overlapping move/import markers."""
+    """Classify one action sequence, retaining overlapping markers."""
     _require(type(entry) is dict)
     _require("actions" not in entry and "importing" not in entry)
     for field in ("address", "previous_address", "mode", "name", "type", "provider_name",
@@ -85,6 +85,10 @@ def _record(entry):
     actions = _actions(change)
     _require("previous_address" not in change)
     labels = [_RESOURCE_ACTIONS.get(actions, "unknown")]
+    # The same address can have both a current object and older instances.
+    # Preserve the delete warning and total without disclosing the opaque key.
+    if actions == ("delete",) and "deposed" in entry:
+        labels.append("deposed_delete")
     if "previous_address" in entry:
         labels.append("moved")
     if "importing" in change:
@@ -139,9 +143,9 @@ def _sections(plan):
 def review_plan(plan: dict) -> dict:
     """Summarize changes without granting approval or evaluating expressions.
 
-    Only resource_changes supplies zero-based review indices. Moved and imported
-    are overlapping markers on primary action counts. Sensitive and ordinary
-    values are both ignored. Malformed input raises a fixed-message ValueError.
+    Only resource_changes supplies zero-based review indices. Move, import and
+    deposed-delete counts overlap primary actions. All values are ignored.
+    Malformed input raises a fixed-message ValueError.
     """
     sections = _sections(plan)
     flags = {field: plan.get(field) for field in _FLAGS}

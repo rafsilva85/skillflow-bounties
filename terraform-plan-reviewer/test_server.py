@@ -33,6 +33,20 @@ class ReviewServerTest(unittest.TestCase):
         self.assertEqual(moved["review_indices"]["moved"], [0])
         self.assertEqual(moved["review_indices"]["imported"], [1])
 
+    def test_old_object_cleanup_changes_the_comparison_without_changing_delete_total(self):
+        current = EXAMPLES / "deposed.json"
+        doc = json.loads(current.read_text())
+        del doc["resource_changes"][1]["deposed"]
+        doc["resource_changes"][1]["address"] = "terraform_data.other"
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = Path(tmp) / "previous.json"
+            baseline.write_text(json.dumps(doc))
+            report = server.report_for(current, baseline)
+        self.assertEqual(report["current"]["review_indices"]["deposed_delete"], [1])
+        self.assertEqual(report["comparison"]["current_minus_baseline"], {
+            "resource_changes": {"deposed_delete": 1},
+        })
+
     def test_unchanged_counts_and_changed_coverage(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "current.json"

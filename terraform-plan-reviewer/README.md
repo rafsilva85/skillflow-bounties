@@ -17,7 +17,7 @@ python -m unittest discover -v
 
 On Windows, activate with `.\.venv\Scripts\Activate.ps1` in PowerShell or use the full path to the virtual environment's Python executable.
 
-## Three runnable examples
+## Four runnable examples
 
 The examples contain reduced, synthetic fragments of the [Terraform JSON plan format](https://developer.hashicorp.com/terraform/internals/json-format). They need no Terraform installation.
 
@@ -44,6 +44,17 @@ python server.py --print --plan examples/move-import.json
 ```
 
 Entry 0 moves without changing the remote object. Entry 1 imports and updates an object. There are two entries in total. Adding moved and imported to the other counters would double-count them.
+
+### 4. Distinguish old-object cleanup from deletion of a current object
+
+```sh
+python server.py --print --plan examples/deposed.json
+```
+
+Index 0 updates the current object. Index 1 deletes an older object at the same address.
+Terraform distinguishes the old instance with an [opaque deposed key](https://developer.hashicorp.com/terraform/internals/json-format#plan-representation).
+The reviewer keeps both rows and omits the key. Here `delete` and `deposed_delete` are both one.
+That means zero standalone deletions of current objects. Check dependencies on the old object before cleanup.
 
 ## MCP setup
 
@@ -75,6 +86,7 @@ For your own plan, select an existing, trusted local export from [terraform show
 | --- | --- |
 | `flags`, `warnings` | Missing flags become null. A no-op plan may be inapplicable. Conflicting flags, deferred work, unknown actions, deletes, forgets and drift merit separate checks. |
 | `resource_changes` | One primary action classification per entry. Replacement order matters. `create_then_forget` also leaves an object unmanaged. Moves and imports can overlap primary actions. |
+| `resource_changes.deposed_delete` | Subset of `delete` targeting older objects. Subtract this from `delete` for standalone deletions of current objects. Replacements are counted separately. |
 | `resource_drift`, `deferred_changes` | Observations and postponed work have their own counts. Neither is added to planned actions. |
 | `output_changes`, `action_invocations`, `deferred_action_invocations` | Output actions and counts of requested or postponed actions are independent of managed object changes. |
 | `review_indices` | Up to ten zero-based positions per category in the current resource_changes array. `indices_truncated` indicates more entries. All entries still contribute to the counts. |

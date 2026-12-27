@@ -16,7 +16,7 @@ Call the tool with an empty object.
 ```
 
 1. Start with `current.flags` and `warnings`. State when coverage is incomplete, errored, ambiguous or unknown. An unchanged plan can have `applyable=false`. Missing flags leave eligibility undetermined.
-2. Report direct deletions, the two replacement orders and removals from management separately. A replacement also destroys an object. A forget leaves an unmanaged object behind. Cite `review_indices` as zero-based offsets in the current resource_changes list. Say if the list is truncated.
+2. Report direct deletions, the two replacement orders and removals from management separately. Of the direct deletions, `deposed_delete` counts cleanups of older objects. Subtract it from `delete` to find standalone deletions of current objects. A replacement also destroys an object. A forget leaves an unmanaged object behind. Cite `review_indices` as zero-based offsets in the current resource_changes list. Say if the list is truncated.
 3. Report moves and imports as overlapping annotations. Review drift, deferred work, action invocations and output changes separately. If a new action is unknown, direct the operator to the corresponding local entry.
 4. If `comparison` exists, describe nonzero changes as current minus baseline. Mention changes in coverage. Equal counts can hide a different set of resources.
 5. Suggest specific checks for the operator. The summary cannot establish policy compliance, replacement availability or permission to apply a plan. Leave all changes to the operator.
