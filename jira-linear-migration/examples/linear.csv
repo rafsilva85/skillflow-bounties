@@ -1,0 +1,5 @@
+ID,Title,Description,Status,Priority,Assignee,Parent issue
+PUB-4,Publish the guide,"Notes in two languages.
+
+出版指南",In Progress,High,Editor,
+PUB-5,Check print layout,"Check page 2, then page 5.",Todo,No priority,Editor,PUB-4
