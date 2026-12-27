@@ -1,0 +1,51 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Order events", "version": "1.0.0"},
+  "webhooks": {
+    "order.created": {"$ref": "#/components/pathItems/OrderDelivery"},
+    "order.cancelled": {"$ref": "#/components/pathItems/OrderDelivery"}
+  },
+  "components": {
+    "pathItems": {
+      "OrderDelivery": {
+        "post": {
+          "summary": "Queue an order event for processing",
+          "parameters": [
+            {
+              "name": "X-Event-Id", "in": "header", "required": true,
+              "description": "Use this ID to detect duplicate deliveries.",
+              "schema": {"type": "string"}
+            },
+            {
+              "name": "X-Event-Type", "in": "header", "required": true,
+              "schema": {"type": "string", "enum": ["order.created", "order.cancelled"]}
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["orderNumber", "occurredAt"],
+              "properties": {
+                "orderNumber": {"type": "string"},
+                "occurredAt": {"type": "string", "format": "date-time"}
+              }
+            }}}
+          },
+          "responses": {
+            "202": {
+              "description": "Event accepted for asynchronous processing.",
+              "headers": {"X-Receipt-Id": {"$ref": "#/components/headers/ReceiptId"}}
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "ReceiptId": {
+        "description": "Identifier assigned by the receiving queue.",
+        "schema": {"type": "string"}
+      }
+    }
+  }
+}
