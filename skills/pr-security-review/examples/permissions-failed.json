@@ -1,0 +1,27 @@
+{
+  "head": "1111111111111111111111111111111111111111",
+  "changes": [
+    {
+      "path": "src/permissions/roles.js",
+      "status": "removed"
+    }
+  ],
+  "checks": [
+    {
+      "kind": "tests",
+      "revision": "1111111111111111111111111111111111111111",
+      "result": "pass"
+    },
+    {
+      "kind": "access",
+      "revision": "1111111111111111111111111111111111111111",
+      "result": "fail"
+    }
+  ],
+  "approvals": [
+    {
+      "path": "src/permissions/roles.js",
+      "revision": "2222222222222222222222222222222222222222"
+    }
+  ]
+}

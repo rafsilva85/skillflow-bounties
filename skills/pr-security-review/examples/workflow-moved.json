@@ -1,0 +1,23 @@
+{
+  "head": "1111111111111111111111111111111111111111",
+  "changes": [
+    {
+      "path": "archive/build.yml",
+      "previousPath": ".github/workflows/build.yml",
+      "status": "renamed"
+    }
+  ],
+  "checks": [
+    {
+      "kind": "tests",
+      "revision": "1111111111111111111111111111111111111111",
+      "result": "pass"
+    },
+    {
+      "kind": "workflow",
+      "revision": "2222222222222222222222222222222222222222",
+      "result": "pass"
+    }
+  ],
+  "approvals": []
+}

@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: Pull request security review
+  description: Check a sanitized change list for missing review evidence at the exact head revision.
+  version: 1.0.0
+servers:
+  - url: https://review.example.com
+paths:
+  /review:
+    post:
+      operationId: reviewPullRequest
+      summary: Compare changed paths with CI checks and owner approvals
+      description: Use only approved, sanitized metadata. Use exact revision IDs. Never send source, diffs, credentials, logs, URLs or reviewer names. Results are advisory.
+      x-openai-isConsequential: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+      responses:
+        '200':
+          description: Evidence summary and gaps by zero-based change index and path side.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Invalid UTF-8 or JSON.
+        '413':
+          description: Request exceeds 65536 bytes.
+        '415':
+          description: Expected application/json.
+        '422':
+          description: Invalid metadata. Check paths, revisions and list sizes.
+components:
+  schemas:
+    Revision:
+      type: string
+      description: Full lowercase commit ID or a consistent synthetic ID of the same form.
+      pattern: '^(?:[0-9a-f]{40}|[0-9a-f]{64})$'
+    Path:
+      type: string
+      description: Case-sensitive repository-relative path with no dot segments or trailing dots.
+      maxLength: 240
+      pattern: '^(?:[A-Za-z0-9._@+-]*[A-Za-z0-9_@+-]/)*[A-Za-z0-9._@+-]*[A-Za-z0-9_@+-]$'
+    Review:
+      type: object
+      additionalProperties: false
+      required: [head, changes, checks, approvals]
+      properties:
+        head:
+          $ref: '#/components/schemas/Revision'
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: One entry per path. Include previousPath only for renames.
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, status]
+            properties:
+              path:
+                $ref: '#/components/schemas/Path'
+              status:
+                type: string
+                enum: [added, modified, removed, renamed]
+              previousPath:
+                $ref: '#/components/schemas/Path'
+        checks:
+          type: array
+          description: Verified, repository-wide CI outcomes. Omit unknown results.
+          maxItems: 40
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, revision, result]
+            properties:
+              kind:
+                type: string
+                enum: [tests, dependencies, workflow, access]
+              revision:
+                $ref: '#/components/schemas/Revision'
+              result:
+                type: string
+                enum: [pass, fail, pending]
+        approvals:
+          type: array
+          description: Verified owner approvals for exact changed paths, including old paths where applicable.
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [path, revision]
+            properties:
+              path:
+                $ref: '#/components/schemas/Path'
+              revision:
+                $ref: '#/components/schemas/Revision'
+    Report:
+      type: object
+      additionalProperties: false
+      required: [outcome, files, required, findings]
+      properties:
+        outcome:
+          type: string
+          enum: [review_needed, evidence_present, no_rules_matched]
+        files:
+          type: integer
+          minimum: 1
+          maximum: 50
+        required:
+          type: array
+          items:
+            type: string
+            enum: [tests, dependencies, workflow, access, owner]
+        findings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [index, side, kind, state]
+            properties:
+              index:
+                type: integer
+                minimum: 0
+                maximum: 49
+              side:
+                type: string
+                enum: [path, previousPath]
+              kind:
+                type: string
+                enum: [tests, dependencies, workflow, access, owner]
+              state:
+                type: string
+                enum: [missing, stale, fail, pending]

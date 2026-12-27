@@ -1,0 +1,27 @@
+{
+  "head": "1111111111111111111111111111111111111111",
+  "changes": [
+    {
+      "path": "uv.lock",
+      "status": "modified"
+    }
+  ],
+  "checks": [
+    {
+      "kind": "tests",
+      "revision": "1111111111111111111111111111111111111111",
+      "result": "pass"
+    },
+    {
+      "kind": "dependencies",
+      "revision": "1111111111111111111111111111111111111111",
+      "result": "pass"
+    }
+  ],
+  "approvals": [
+    {
+      "path": "uv.lock",
+      "revision": "1111111111111111111111111111111111111111"
+    }
+  ]
+}

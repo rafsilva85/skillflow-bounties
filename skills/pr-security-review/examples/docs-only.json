@@ -1,0 +1,11 @@
+{
+  "head": "1111111111111111111111111111111111111111",
+  "changes": [
+    {
+      "path": "docs/guide.md",
+      "status": "added"
+    }
+  ],
+  "checks": [],
+  "approvals": []
+}
