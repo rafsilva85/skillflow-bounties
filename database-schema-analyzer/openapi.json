@@ -1,0 +1,318 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Relational schema analyzer",
+    "version": "1.0.0",
+    "description": "Plan a load order and inspect foreign keys using sanitized relational metadata."
+  },
+  "servers": [
+    {
+      "url": "https://schema.example.invalid"
+    }
+  ],
+  "paths": {
+    "/analyze": {
+      "post": {
+        "operationId": "analyzeSchema",
+        "summary": "Analyze table dependencies and key coverage",
+        "description": "Submit sanitized metadata for one schema. Omit rows, connection details, defaults and SQL. Include all keys and indexes of each exported table.",
+        "x-openai-isConsequential": true,
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Snapshot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conservative load order, unresolved dependencies and review findings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed metadata or invalid schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request or result too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Expected application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Identifier": {
+        "type": "string",
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "Key": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Identifier"
+        },
+        "minItems": 1,
+        "maxItems": 12,
+        "uniqueItems": true
+      },
+      "ForeignKey": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "$ref": "#/components/schemas/Key"
+          },
+          "parent": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "references": {
+            "$ref": "#/components/schemas/Key"
+          }
+        },
+        "required": [
+          "columns",
+          "parent",
+          "references"
+        ],
+        "additionalProperties": false
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            },
+            "minItems": 1,
+            "maxItems": 96,
+            "uniqueItems": true
+          },
+          "primary_key": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            },
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "unique_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Key"
+            },
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "indexes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Key"
+            },
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "foreign_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForeignKey"
+            },
+            "maxItems": 12,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "columns"
+        ],
+        "additionalProperties": false
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Table"
+            },
+            "minItems": 1,
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "tables"
+        ],
+        "additionalProperties": false
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "no_primary_key",
+              "external_parent",
+              "missing_parent_column",
+              "parent_key_unverified",
+              "review_child_index"
+            ]
+          },
+          "columns": {
+            "$ref": "#/components/schemas/Key"
+          },
+          "parent": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "references": {
+            "$ref": "#/components/schemas/Key"
+          }
+        },
+        "required": [
+          "table",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "Dependency": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "waiting_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            }
+          }
+        },
+        "required": [
+          "table",
+          "waiting_on"
+        ],
+        "additionalProperties": false
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "load_batches": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Identifier"
+              }
+            }
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Identifier"
+              }
+            }
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Identifier"
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dependency"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          }
+        },
+        "required": [
+          "load_batches",
+          "cycles",
+          "blocked",
+          "dependencies",
+          "findings"
+        ],
+        "additionalProperties": false
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
