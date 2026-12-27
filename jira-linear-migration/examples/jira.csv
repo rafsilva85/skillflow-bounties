@@ -1,0 +1,5 @@
+Issue key,Issue ID,Summary,Description,Status,Assignee ID,Priority,Parent,Components
+OPS-9,10009,Update screenshots,Confirm desktop and mobile.,In Progress,acct-42,High,10008,Design
+OPS-8,10008,"Release guide, edition 2","List the changes.
+Keep @people as text.",In Progress,acct-42,High,,Docs
+OPS-10,10010,Ask for a translator,Assign after review.,In Progress,acct-99,High,,Docs

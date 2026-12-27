@@ -1,0 +1,16 @@
+{
+  "source": "linear",
+  "projectKey": "DOC",
+  "issueTypeId": "10001",
+  "subtaskTypeId": "10002",
+  "priorities": {
+    "High": "2",
+    "No priority": "3"
+  },
+  "people": {
+    "Editor": "acct:example-42"
+  },
+  "completed": {
+    "PUB-4": "DOC-38"
+  }
+}
