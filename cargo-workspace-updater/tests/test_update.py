@@ -200,9 +200,34 @@ class UpdateTests(unittest.TestCase):
         path = a / "bridge/Cargo.toml"
         write(path, path.read_text().replace('pocket = "1"', 'pocket = "=1.1.0"'))
         self.commit(a)
-        result = self.invoke(a, code=1)
-        self.assertIn("cargo metadata", result[0]["reason"])
-        self.assertFalse(list(self.out.iterdir()))
+        # A stale lock must not look current or make --from look absent.
+        for target, extra in [
+            ("1.1.0", ()),
+            ("1.0.0", ()),
+            ("1.2.0", ("--from", "1.1.0")),
+        ]:
+            with self.subTest(target=target, extra=extra):
+                self.out = self.base / f"review-{target}"
+                result = self.invoke(a, code=1, target=target, extra=extra)
+                self.assertIn("cargo metadata", result[0]["reason"])
+                self.assertFalse(list(self.out.iterdir()))
+
+    def test_new_dependency_missing_from_lock_does_not_skip_checkout(self):
+        stale = self.workspace("stale")
+        good = self.workspace("good")
+        path = stale / "bridge/Cargo.toml"
+        original = path.read_text()
+        write(path, original.split("[dependencies]")[0])
+        self.run_tool(stale, "cargo", "generate-lockfile", "--offline")
+        write(path, original)
+        self.commit(stale)
+        self.crate("1.1.0")
+        results = self.invoke(stale, good, code=1)
+        self.assertEqual([r["state"] for r in results], ["blocked", "ready"])
+        self.assertIn("cargo metadata", results[0]["reason"])
+        self.assertEqual([p.name for p in self.out.iterdir()], ["002.patch"])
+        for repo in (stale, good):
+            self.assertEqual(self.run_tool(repo, "git", "status", "--porcelain"), "")
 
     def test_path_package_is_not_a_registry_update(self):
         a = self.workspace()

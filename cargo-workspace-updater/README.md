@@ -83,9 +83,11 @@ python3 scripts/update.py pocket 1.1.0 ../east --out ../review-3
   Ignored and untracked files are excluded. Keep untracked local Cargo
   configuration, external path dependencies and ancestor workspaces out of
   the test setup. Only one workspace per Git root is supported.
-- The helper validates the starting graph with `cargo metadata --frozen`,
-  runs `cargo update --offline -p NAME@OLD --precise TARGET`, validates
-  again and checks patch applicability. It supports stable three-part
+- The helper runs `cargo metadata --frozen` before reporting even
+  `current`, `absent` or `version-absent`. A stale lockfile or incomplete
+  offline cache can block that checkout. Other checkouts still proceed.
+  For an upgrade it runs `cargo update --offline -p NAME@OLD --precise TARGET`,
+  validates again and checks patch applicability. It supports stable three-part
   upgrades for crates.io packages and leaves manifest requirements intact.
   Use separate changes for pin edits, downgrades or private registry work.
 - Offline mode limits Cargo's network access. Git filters, Cargo configuration

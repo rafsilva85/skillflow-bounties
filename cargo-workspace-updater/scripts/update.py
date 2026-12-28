@@ -81,6 +81,8 @@ def review(root, crate, previous, target):
     with tempfile.TemporaryDirectory(prefix="cargo-review-") as tmp:
         stage = Path(tmp)
         snapshot(root, stage)
+        # Even a no-op depends on the lockfile matching the workspace.
+        run(stage, "cargo", "metadata", "--format-version", "1", "--frozen")
         path = stage / "Cargo.lock"
         original = path.read_bytes()
         before = packages(original)
@@ -97,8 +99,6 @@ def review(root, crate, previous, target):
         if semver(old) > semver(target):
             raise ValueError("refusing a downgrade")
 
-        # Reject stale or incomplete lockfiles before attempting to change them.
-        run(stage, "cargo", "metadata", "--format-version", "1", "--frozen")
         run(
             stage,
             "cargo",
