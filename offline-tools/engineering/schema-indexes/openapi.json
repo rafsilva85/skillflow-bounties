@@ -1,0 +1,226 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Analyze database indexes",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/schema": {
+      "post": {
+        "summary": "Schema",
+        "description": "Review foreign key index coverage and possible redundant index prefixes.",
+        "operationId": "reviewSchema",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/Table"
+                },
+                "type": "array",
+                "title": "Tables"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Change": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "previous_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Filename"
+          },
+          "additions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Additions",
+            "default": 0
+          },
+          "deletions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Deletions",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename"
+        ],
+        "title": "Change"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Meeting": {
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 50000,
+            "title": "Notes"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "notes",
+          "as_of"
+        ],
+        "title": "Meeting"
+      },
+      "Review": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "approved_teams": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Approved Teams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Review"
+      },
+      "Table": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "indexes": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Indexes"
+          },
+          "foreign_keys": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Foreign Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "indexes",
+          "foreign_keys"
+        ],
+        "title": "Table"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://your-host.example"
+    }
+  ]
+}
