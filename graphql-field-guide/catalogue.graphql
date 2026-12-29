@@ -1,0 +1,28 @@
+schema { query: Catalogue mutation: Changes subscription: Events }
+
+type Catalogue {
+  """Look up products and collections by keyword."""
+  search(term: String!, limit: Int! = 10, filter: Filter): [Match!]!
+  byId(id: ID!): Entry
+  total: Int!
+}
+type Changes { rename(input: Rename!): Product! }
+type Events { changed: Entry! }
+
+union Match = Product | Collection
+interface Entry { id: ID!, name: String! }
+type Product implements Entry {
+  id: ID!
+  name: String!
+  price: Money!
+  title: String @deprecated(reason: "Use name")
+}
+type Collection implements Entry {
+  id: ID!
+  name: String!
+  children: [Entry!]!
+}
+scalar Money
+enum Order { NAME PRICE }
+input Filter { order: Order = NAME, anyOf: [Filter!] }
+input Rename { id: ID!, name: String! }
