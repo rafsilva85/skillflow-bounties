@@ -1,0 +1,20 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "applyable": false,
+  "complete": false,
+  "errored": true,
+  "checks": [
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "type": "terraform_data",
+        "name": "batch",
+        "to_display": "terraform_data.batch"
+      },
+      "status": "error"
+    }
+  ],
+  "resource_changes": []
+}

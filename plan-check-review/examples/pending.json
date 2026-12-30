@@ -1,0 +1,40 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "applyable": true,
+  "complete": true,
+  "errored": false,
+  "checks": [
+    {
+      "address": {
+        "kind": "resource",
+        "mode": "managed",
+        "type": "terraform_data",
+        "name": "receipt",
+        "to_display": "terraform_data.receipt"
+      },
+      "status": "unknown",
+      "instances": [
+        {
+          "address": { "to_display": "terraform_data.receipt" },
+          "status": "unknown"
+        }
+      ]
+    }
+  ],
+  "resource_changes": [
+    {
+      "address": "terraform_data.receipt",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "receipt",
+      "provider_name": "terraform.io/builtin/terraform",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": { "input": "sample", "triggers_replace": null },
+        "after_unknown": { "id": true, "output": true }
+      }
+    }
+  ]
+}
